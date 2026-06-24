@@ -1,0 +1,20 @@
+# Valores para instalar NATS con JetStream habilitado
+# Chart oficial: nats/nats
+config:
+  jetstream:
+    enabled: true
+    fileStore:
+      enabled: true
+      dir: /data
+      pvc:
+        enabled: false
+        size: 1Gi
+    memStore:
+      enabled: true
+      maxSize: 1Gi
+
+container:
+  image:
+    tag: "2.10"
+
+replicaCount: 1

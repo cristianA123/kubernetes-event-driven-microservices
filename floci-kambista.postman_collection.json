@@ -1,0 +1,127 @@
+{
+  "info": {
+    "name": "FLOCI — Kambista Microservicios",
+    "description": "Colección para probar los microservicios de Kambista corriendo en minikube local.\n\nAntes de usar: asegúrate de tener los port-forwards activos:\n  kubectl port-forward svc/exchange-rate-service 3001:3001 -n kambista\n  kubectl port-forward svc/order-service 3002:3002 -n kambista\n  kubectl port-forward svc/notification-service 3003:3003 -n kambista",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "exchange_url", "value": "http://localhost:3001" },
+    { "key": "order_url",    "value": "http://localhost:3002" },
+    { "key": "notif_url",    "value": "http://localhost:3003" }
+  ],
+  "item": [
+    {
+      "name": "exchange-rate-service",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": "{{exchange_url}}/health"
+          }
+        },
+        {
+          "name": "Obtener tipo de cambio actual",
+          "request": {
+            "method": "GET",
+            "url": "{{exchange_url}}/rates"
+          }
+        },
+        {
+          "name": "Historial de tipos de cambio (7 días)",
+          "request": {
+            "method": "GET",
+            "url": "{{exchange_url}}/rates/history"
+          }
+        }
+      ]
+    },
+    {
+      "name": "order-service",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": "{{order_url}}/health"
+          }
+        },
+        {
+          "name": "Listar todas las órdenes",
+          "request": {
+            "method": "GET",
+            "url": "{{order_url}}/orders"
+          }
+        },
+        {
+          "name": "Obtener orden por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{order_url}}/orders/ORD-123456"
+          }
+        },
+        {
+          "name": "Crear orden — compra USD",
+          "request": {
+            "method": "POST",
+            "url": "{{order_url}}/orders",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 1000,\n  \"moneda\": \"USD\",\n  \"tipo\": \"compra\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Crear orden — venta USD",
+          "request": {
+            "method": "POST",
+            "url": "{{order_url}}/orders",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 500,\n  \"moneda\": \"USD\",\n  \"tipo\": \"venta\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Crear orden — monto inválido (error 400)",
+          "request": {
+            "method": "POST",
+            "url": "{{order_url}}/orders",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": -100,\n  \"moneda\": \"USD\",\n  \"tipo\": \"compra\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "notification-service",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": "{{notif_url}}/health"
+          }
+        },
+        {
+          "name": "Ver todas las notificaciones",
+          "request": {
+            "method": "GET",
+            "url": "{{notif_url}}/notifications"
+          }
+        }
+      ]
+    }
+  ]
+}
