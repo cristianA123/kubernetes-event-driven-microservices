@@ -1,47 +1,5 @@
-const express = require('express');
-const http = require('http');
-
-const app = express();
-const PORT = process.env.PORT || 3000;
-const NATS_MONITOR_URL = process.env.NATS_MONITOR_URL || 'http://nats-headless.messaging.svc.cluster.local:8222';
-
-function fetchJson(url) {
-  return new Promise((resolve, reject) => {
-    http.get(url, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => {
-        try { resolve(JSON.parse(data)); }
-        catch (e) { reject(e); }
-      });
-    }).on('error', reject);
-  });
-}
-
-app.get('/api/nats', async (req, res) => {
-  try {
-    const [varz, jsz, connz] = await Promise.all([
-      fetchJson(`${NATS_MONITOR_URL}/varz`),
-      fetchJson(`${NATS_MONITOR_URL}/jsz?streams=true&consumers=true`),
-      fetchJson(`${NATS_MONITOR_URL}/connz`),
-    ]);
-
-    const streamsDetail = [];
-    for (const stream of (jsz.account_details?.[0]?.stream_detail || [])) {
-      const detail = await fetchJson(`${NATS_MONITOR_URL}/jsz?stream=${stream.name}&consumers=true`).catch(() => null);
-      streamsDetail.push({ name: stream.name, state: stream.state, consumers: stream.consumer_detail || [] });
-    }
-
-    res.json({ varz, jsz, connz, streamsDetail });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.get('/health', (req, res) => res.json({ status: 'ok', service: 'admin-service' }));
-
-app.get('/', (req, res) => {
-  res.send(`<!DOCTYPE html>
+export function panelHtml(): string {
+  return `<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -147,7 +105,6 @@ async function load() {
     document.getElementById('stat-uptime').textContent  = 'uptime: ' + (v.uptime ?? '—');
     document.getElementById('last-update').textContent  = new Date().toLocaleTimeString('es-PE');
 
-    // Streams table
     const streams = data.streamsDetail ?? [];
     if (streams.length === 0) {
       document.getElementById('streams-table').innerHTML = '<div class="empty">Sin streams. Crea una orden para ver el stream ORDERS.</div>';
@@ -168,7 +125,6 @@ async function load() {
       document.getElementById('streams-table').innerHTML = html;
     }
 
-    // Consumers table
     const allConsumers = streams.flatMap(s =>
       (s.consumers ?? []).map(c => ({ ...c, stream: s.name }))
     );
@@ -177,13 +133,13 @@ async function load() {
     } else {
       let html = '<table><thead><tr><th>Consumer</th><th>Stream</th><th>Pendientes</th><th>Sin procesar</th><th>Reentregas</th><th>Estado</th></tr></thead><tbody>';
       for (const c of allConsumers) {
-        const numPending    = c.num_pending    ?? 0;
+        const numPending     = c.num_pending     ?? 0;
         const numRedelivered = c.num_redelivered ?? 0;
-        const ackPending    = c.num_ack_pending ?? 0;
+        const ackPending     = c.num_ack_pending ?? 0;
         let estado, pill;
-        if (numRedelivered > 0)  { estado = 'Con errores';  pill = 'pill-red'; }
+        if (numRedelivered > 0)  { estado = 'Con errores';    pill = 'pill-red'; }
         else if (numPending > 0) { estado = 'Con pendientes'; pill = 'pill-yellow'; }
-        else                     { estado = 'Al día';        pill = 'pill-green'; }
+        else                     { estado = 'Al día';         pill = 'pill-green'; }
 
         html += '<tr>'
           + '<td class="mono">' + (c.name ?? '—') + '</td>'
@@ -219,7 +175,5 @@ load();
 setInterval(load, 5000);
 </script>
 </body>
-</html>`);
-});
-
-app.listen(PORT, () => console.log(`[admin-service] corriendo en puerto ${PORT}`));
+</html>`;
+}

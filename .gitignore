@@ -1,0 +1,30 @@
+# Dependencias
+node_modules/
+
+# Output de compilación TypeScript
+dist/
+
+# Variables de entorno
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# macOS
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Minikube / kubeconfig local
+.kube/
+
+# Helm
+charts/*/charts/
+charts/*/Chart.lock
