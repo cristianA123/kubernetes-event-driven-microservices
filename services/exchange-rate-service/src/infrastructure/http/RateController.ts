@@ -4,17 +4,17 @@ import type { GetRateHistoryUseCase } from '../../application/use-cases/GetRateH
 
 export class RateController {
   constructor(
-    private readonly getCurrentRates: GetCurrentRatesUseCase,
-    private readonly getRateHistory: GetRateHistoryUseCase,
+    private readonly getCurrentRatesUseCase: GetCurrentRatesUseCase,
+    private readonly getRateHistoryUseCase: GetRateHistoryUseCase,
   ) {}
 
   async current(_req: Request, res: Response): Promise<void> {
-    const rates = await this.getCurrentRates.execute();
+    const rates = await this.getCurrentRatesUseCase.execute();
     res.json(rates);
   }
 
   async history(_req: Request, res: Response): Promise<void> {
-    const data = await this.getRateHistory.execute();
+    const data = await this.getRateHistoryUseCase.execute();
     res.json(data);
   }
 }

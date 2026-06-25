@@ -3,11 +3,11 @@ import type { GetNatsStatsUseCase } from '../../application/use-cases/GetNatsSta
 import { panelHtml } from './panelHtml';
 
 export class AdminController {
-  constructor(private readonly getNatsStats: GetNatsStatsUseCase) {}
+  constructor(private readonly getNatsStatsUseCase: GetNatsStatsUseCase) {}
 
   async stats(_req: Request, res: Response): Promise<void> {
     try {
-      const data = await this.getNatsStats.execute();
+      const data = await this.getNatsStatsUseCase.execute();
       res.json(data);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error desconocido';

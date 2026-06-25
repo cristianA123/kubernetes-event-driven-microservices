@@ -7,7 +7,7 @@ const sc = StringCodec();
 export class NatsConsumer {
   constructor(
     private readonly natsUrl: string,
-    private readonly processOrderCreated: ProcessOrderCreatedUseCase,
+    private readonly processOrderCreatedUseCase: ProcessOrderCreatedUseCase,
   ) {}
 
   async connect(retries = 10, delayMs = 3000): Promise<void> {
@@ -95,7 +95,7 @@ export class NatsConsumer {
           moneda: string;
           tipoCambio: number;
         };
-        await this.processOrderCreated.execute({
+        await this.processOrderCreatedUseCase.execute({
           id: order.id,
           tipo: order.tipo,
           monto: order.monto,
